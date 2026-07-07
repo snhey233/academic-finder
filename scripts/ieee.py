@@ -53,10 +53,30 @@ def parse_args(args_text: str) -> dict:
         params["sort_by"] = sort_map.get(parts[2].lower(), "citations")
     if len(parts) >= 4 and parts[3].isdigit():
         params["count"] = int(parts[3])
+    # Collect key=value params from remaining segments
+    key_value_params = {}
+    for raw in parts[4:]:
+        if "=" not in raw:
+            continue
+        key, _, value = raw.partition("=")
+        key = key.strip().lower().replace("-", "_")
+        value = value.strip()
+        if key and value:
+            key_value_params[key] = value
     if len(parts) >= 5 and parts[4]:
-        params["output_dir"] = parts[4]
+        if "=" in parts[4]:
+            for k, v in key_value_params.items():
+                if k in params:
+                    params[k] = v
+        else:
+            params["output_dir"] = parts[4]
     if len(parts) >= 6 and parts[5]:
-        params["vpn_domain"] = parts[5]
+        if "=" in parts[5]:
+            for k, v in key_value_params.items():
+                if k in params:
+                    params[k] = v
+        else:
+            params["vpn_domain"] = parts[5]
     return params
 
 
